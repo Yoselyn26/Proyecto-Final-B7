@@ -1,0 +1,8 @@
+fecha,modulo,responsable,modelo,parametros,accuracy_test,f1_macro_val,f1_macro_test,f1_ponderado_test,segundos,observaciones
+2026-12-14 23:40,texto,Yoselyn López,Bag of Words + LR,max_features=20000; min_df=2; C=1.0; class_weight=balanced,0.5641,0.5562,0.5207,0.5635,2.0,Línea base: conteo de palabras
+2026-12-14 23:40,texto,Yoselyn López,TF-IDF palabras + LR,"ngramas=(1, 2); max_features=20000; min_df=2; C=1.0",0.6221,0.588,0.5847,0.6257,0.8,Palabras y bigramas ponderados
+2026-12-14 23:40,texto,Yoselyn López,TF-IDF caracteres + LR,"analyzer=char_wb; ngramas=(2, 5); max_features=50000",0.6028,0.5844,0.5542,0.6037,3.0,"Trozos de letras, independiente del idioma"
+2026-12-14 23:40,texto,Yoselyn López,Word2Vec CBOW + LR,vector_size=100; window=5; min_count=2; epochs=30; promedio de vectores,0.4924,0.4564,0.4676,0.5018,7.9,Embeddings entrenados desde cero solo con los textos de train
+2026-12-14 23:40,texto,Yoselyn López,Word2Vec Skip-gram + LR,vector_size=100; window=5; min_count=2; epochs=30; promedio de vectores,0.5393,0.5034,0.5175,0.5504,12.3,Embeddings entrenados desde cero solo con los textos de train
+2026-12-14 23:41,texto,Yoselyn López,GRU bidireccional (desde cero),emb=100; unidades=128; dropout=0.3; lr=0.001; epocas=12; mejor época por F1 macro val,0.5283,0.5285,0.4976,0.532,14.3,Red recurrente con embeddings aleatorios aprendidos solo de train
+2026-12-14 23:42,texto,Yoselyn López,DistilBERT multilingüe (fine-tuning),modelo=distilbert-base-multilingual-cased; lr=5e-05; epocas=3; batch=16; max_len=128,0.7048,0.6835,0.6553,0.7007,97.9,Transfer Learning: fine-tuning completo
