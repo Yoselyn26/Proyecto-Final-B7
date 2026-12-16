@@ -1,0 +1,104 @@
+{
+  "fecha": "2026-12-14 23:42",
+  "dataset": "Multilingual Sentiment Analysis (suraj520, Kaggle); estrellas agrupadas en 3 clases",
+  "mejor_modelo_por_validacion": "DistilBERT multilingüe (fine-tuning)",
+  "metricas_del_mejor": {
+    "Val F1 macro": 0.6835,
+    "Test F1 macro": 0.6553,
+    "Test F1 ponderado": 0.7007,
+    "Test accuracy": 0.7048,
+    "Segundos": 97.9
+  },
+  "todos_los_modelos": {
+    "Bag of Words + LR": {
+      "Val F1 macro": 0.5562,
+      "Test F1 macro": 0.5207,
+      "Test F1 ponderado": 0.5635,
+      "Test accuracy": 0.5641,
+      "Segundos": 2.0
+    },
+    "TF-IDF palabras + LR": {
+      "Val F1 macro": 0.588,
+      "Test F1 macro": 0.5847,
+      "Test F1 ponderado": 0.6257,
+      "Test accuracy": 0.6221,
+      "Segundos": 0.8
+    },
+    "TF-IDF caracteres + LR": {
+      "Val F1 macro": 0.5844,
+      "Test F1 macro": 0.5542,
+      "Test F1 ponderado": 0.6037,
+      "Test accuracy": 0.6028,
+      "Segundos": 3.0
+    },
+    "Word2Vec CBOW + LR": {
+      "Val F1 macro": 0.4564,
+      "Test F1 macro": 0.4676,
+      "Test F1 ponderado": 0.5018,
+      "Test accuracy": 0.4924,
+      "Segundos": 7.9
+    },
+    "Word2Vec Skip-gram + LR": {
+      "Val F1 macro": 0.5034,
+      "Test F1 macro": 0.5175,
+      "Test F1 ponderado": 0.5504,
+      "Test accuracy": 0.5393,
+      "Segundos": 12.3
+    },
+    "GRU bidireccional (desde cero)": {
+      "Val F1 macro": 0.5285,
+      "Test F1 macro": 0.4976,
+      "Test F1 ponderado": 0.532,
+      "Test accuracy": 0.5283,
+      "Segundos": 14.3
+    },
+    "DistilBERT multilingüe (fine-tuning)": {
+      "Val F1 macro": 0.6835,
+      "Test F1 macro": 0.6553,
+      "Test F1 ponderado": 0.7007,
+      "Test accuracy": 0.7048,
+      "Segundos": 97.9
+    }
+  },
+  "config": {
+    "col_texto": "tweet",
+    "col_etiqueta": "sentiment",
+    "col_idioma": "language",
+    "agrupar_en_3_clases": "True",
+    "bow_max_features": "20000",
+    "tfidf_max_features": "20000",
+    "tfidf_char_max_features": "50000",
+    "tfidf_ngramas": "(1, 2)",
+    "tfidf_char_ngramas": "(2, 5)",
+    "min_df": "2",
+    "lr_C": "1.0",
+    "lr_max_iter": "1000",
+    "w2v_dim": "100",
+    "w2v_ventana": "5",
+    "w2v_min_count": "2",
+    "w2v_epocas": "30",
+    "gru_min_frec": "2",
+    "gru_largo": "50",
+    "gru_emb": "100",
+    "gru_unidades": "128",
+    "gru_dropout": "0.3",
+    "gru_lr": "0.001",
+    "gru_epocas": "12",
+    "gru_batch": "64",
+    "modelo_bert": "distilbert-base-multilingual-cased",
+    "bert_largo": "128",
+    "bert_lr": "5e-05",
+    "bert_epocas": "3",
+    "bert_batch": "16",
+    "bert_weight_decay": "0.01",
+    "umbral_confianza": "0.5"
+  },
+  "librerias": {
+    "scikit-learn": "1.6.1",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "gensim": "4.4.0",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1"
+  }
+}

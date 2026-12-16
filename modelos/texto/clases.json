@@ -1,0 +1,14 @@
+{
+  "clases": [
+    "negativo",
+    "neutro",
+    "positivo"
+  ],
+  "equivalencia_imagen": {
+    "negativo": "negative",
+    "neutro": "neutral",
+    "positivo": "positive"
+  },
+  "max_len": 128,
+  "umbral_confianza": 0.5
+}
