@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B7 · Monitor de sentimiento en redes sociales</title>
+<style>
+  :root{
+    --fondo:#f4f5f7; --panel:#ffffff; --borde:#e3e5ea; --texto:#1d2330; --suave:#667085;
+    --neg:#d6455d; --neu:#8a93a6; --pos:#1f9d6b; --acento:#3c5bd8; --sombra:0 1px 2px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--texto);font-size:14px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;background:var(--panel);border-bottom:1px solid var(--borde);flex-wrap:wrap}
+  header h1{font-size:17px;margin:0;font-weight:650}
+  header h1 small{display:block;font-weight:400;color:var(--suave);font-size:12px;margin-top:2px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .chip{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--borde);background:#fafbfc;color:var(--suave)}
+  .chip b{font-weight:600}
+  .chip.listo{border-color:#bfe5d3;background:#effaf4;color:#146c4a}
+  .chip.cargando,.chip.pendiente{border-color:#f0dfb2;background:#fffaf0;color:#8a6400}
+  .chip.error{border-color:#f3c3cb;background:#fff3f5;color:#a3253a}
+  a.doc{color:var(--acento);text-decoration:none;font-size:13px}
+  main{display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:20px;padding:20px 24px;max-width:1400px;margin:0 auto}
+  @media (max-width:960px){main{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--borde);border-radius:10px;box-shadow:var(--sombra);padding:18px}
+  .panel h2{font-size:14px;margin:0 0 12px;font-weight:650}
+  label{display:block;font-size:12px;color:var(--suave);margin:12px 0 5px}
+  input[type=text],textarea,select{width:100%;padding:9px 10px;border:1px solid var(--borde);border-radius:7px;font:inherit;background:#fff;color:var(--texto)}
+  textarea{min-height:84px;resize:vertical}
+  input[type=file]{width:100%;font-size:13px}
+  button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--borde);background:#fff;padding:8px 12px}
+  button.primario{background:var(--acento);border-color:var(--acento);color:#fff;font-weight:600;width:100%;margin-top:16px;padding:10px}
+  button.primario:disabled{opacity:.6;cursor:wait}
+  .pestanas{display:flex;gap:4px;border-bottom:1px solid var(--borde);margin:-4px 0 6px;flex-wrap:wrap}
+  .pestanas button{border:none;border-bottom:2px solid transparent;border-radius:0;padding:8px 10px;color:var(--suave);background:none}
+  .pestanas button.activa{color:var(--texto);border-bottom-color:var(--acento);font-weight:600}
+  .vista{display:none}.vista.activa{display:block}
+  .nota{font-size:12px;color:var(--suave);margin-top:6px;line-height:1.45}
+  .resultado{margin-top:16px;border-top:1px solid var(--borde);padding-top:14px;display:none}
+  .veredicto{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+  .veredicto .etq{font-size:22px;font-weight:700;text-transform:capitalize}
+  .veredicto .conf{color:var(--suave)}
+  .barra{display:grid;grid-template-columns:70px 1fr 48px;align-items:center;gap:8px;margin:5px 0;font-size:12px}
+  .barra .pista{height:8px;background:#eef0f3;border-radius:4px;overflow:hidden}
+  .barra .relleno{height:100%;border-radius:4px}
+  .modulo{border:1px solid var(--borde);border-radius:8px;padding:10px 12px;margin-top:10px}
+  .modulo .cab{display:flex;justify-content:space-between;font-size:12px;color:var(--suave);margin-bottom:4px}
+  .modulo .cab b{color:var(--texto);text-transform:capitalize}
+  .transcripcion{font-style:italic;color:#344054;background:#f8f9fb;border-radius:6px;padding:8px;margin-top:6px;font-size:13px}
+  .error{color:#a3253a;background:#fff3f5;border:1px solid #f3c3cb;border-radius:7px;padding:9px;margin-top:12px;display:none}
+  .derecha{display:flex;flex-direction:column;gap:20px;min-width:0}
+  .monitor-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .monitor-cab h2{margin:0}
+  .controles{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .controles select{width:auto;padding:6px 8px}
+  .vivo{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--suave)}
+  .punto{width:8px;height:8px;border-radius:50%;background:var(--pos);box-shadow:0 0 0 3px #d8f3e6}
+  .punto.pausa{background:var(--neu);box-shadow:none}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  @media (max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{border:1px solid var(--borde);border-radius:8px;padding:10px 12px}
+  .kpi .v{font-size:22px;font-weight:700;margin-top:2px}
+  .kpi .t{font-size:12px;color:var(--suave)}
+  .grafico{position:relative;width:100%;height:280px}
+  canvas{width:100%;height:100%;display:block}
+  .leyenda{display:flex;gap:14px;font-size:12px;color:var(--suave);margin-top:8px;flex-wrap:wrap}
+  .leyenda i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+  .distrib{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#eef0f3;margin-top:6px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;color:var(--suave);font-weight:500;border-bottom:1px solid var(--borde);padding:6px 8px}
+  td{border-bottom:1px solid #f0f1f4;padding:7px 8px;vertical-align:top}
+  td.txt{max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;color:#fff}
+  .vacio{color:var(--suave);text-align:center;padding:30px 0}
+  #tooltip{position:absolute;pointer-events:none;background:#1d2330;color:#fff;font-size:12px;padding:6px 8px;border-radius:6px;display:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <h1>Monitor de sentimiento en redes sociales <small>Proyecto Final IS056B · Línea B7 · UNCP 2026-II</small></h1>
+  <div class="chips">
+    <span class="chip" id="chip-texto">texto <b>…</b></span>
+    <span class="chip" id="chip-imagen">imagen <b>…</b></span>
+    <span class="chip" id="chip-audio">audio <b>…</b></span>
+    <a class="doc" href="/docs" target="_blank">Documentación de la API ↗</a>
+  </div>
+</header>
+
+<main>
+  <!-- ============ Columna izquierda: análisis ============ -->
+  <section class="panel">
+    <h2>Analizar</h2>
+    <label for="tema">Tema a monitorear</label>
+    <input type="text" id="tema" list="lista-temas" value="general" autocomplete="off">
+    <datalist id="lista-temas"></datalist>
+
+    <div class="pestanas" style="margin-top:16px">
+      <button data-vista="publicacion" class="activa">Publicación</button>
+      <button data-vista="texto">Texto</button>
+      <button data-vista="imagen">Imagen</button>
+      <button data-vista="audio">Audio / video</button>
+      <button data-vista="lote">Lote CSV</button>
+    </div>
+
+    <div class="vista activa" id="v-publicacion">
+      <label for="p-texto">Texto del post (opcional)</label>
+      <textarea id="p-texto" placeholder="Escribe o pega el texto de la publicación"></textarea>
+      <label for="p-imagen">Imagen o meme (opcional)</label>
+      <input type="file" id="p-imagen" accept="image/*">
+      <label for="p-audio">Audio o video del TikTok / reel (opcional)</label>
+      <input type="file" id="p-audio" accept="audio/*,video/*">
+      <p class="nota">Combina las modalidades que envíes con un promedio ponderado por el F1 de cada modelo.</p>
+    </div>
+    <div class="vista" id="v-texto">
+      <label for="t-texto">Texto (es, en, fr, de, it)</label>
+      <textarea id="t-texto" placeholder="Ej.: Me encanta este producto, superó mis expectativas"></textarea>
+      <label for="t-motor">Modelo</label>
+      <select id="t-motor"><option value="auto">DistilBERT multilingüe (respaldo TF-IDF)</option><option value="tfidf">Solo TF-IDF (línea base)</option></select>
+    </div>
+    <div class="vista" id="v-imagen">
+      <label for="i-archivo">Imagen</label>
+      <input type="file" id="i-archivo" accept="image/*">
+    </div>
+    <div class="vista" id="v-audio">
+      <label for="a-archivo">Audio o video</label>
+      <input type="file" id="a-archivo" accept="audio/*,video/*">
+    </div>
+    <div class="vista" id="v-lote">
+      <label for="l-archivo">CSV con columnas <code>texto</code> y <code>fecha</code></label>
+      <input type="file" id="l-archivo" accept=".csv,text/csv">
+      <p class="nota">Cada fila se clasifica con el módulo de texto y se guarda con su fecha, para ver la evolución histórica del tema. Hay un ejemplo en <code>ejemplos/lote_ejemplo.csv</code>.</p>
+    </div>
+    <div id="opciones-audio">
+      <label for="idioma">Idioma del audio</label>
+      <select id="idioma"><option value="">Inglés (como en la evaluación)</option><option value="es">Español</option><option value="auto">Detectar automáticamente</option></select>
+    </div>
+
+    <button class="primario" id="analizar">Analizar</button>
+    <div class="error" id="error"></div>
+    <div class="resultado" id="resultado"></div>
+  </section>
+
+  <!-- ============ Columna derecha: monitor ============ -->
+  <section class="derecha">
+    <div class="panel">
+      <div class="monitor-cab">
+        <h2 id="titulo-monitor">Evolución del tema «general»</h2>
+        <div class="controles">
+          <select id="intervalo"><option value="auto">Intervalo automático</option><option value="minuto">Por minuto</option><option value="hora">Por hora</option><option value="dia">Por día</option><option value="semana">Por semana</option></select>
+          <select id="filtro-modalidad"><option value="">Todas las modalidades</option><option value="multimodal">Publicación</option><option value="texto">Texto</option><option value="imagen">Imagen</option><option value="audio">Audio</option></select>
+          <span class="vivo"><span class="punto" id="punto-vivo"></span><span id="txt-vivo">En vivo</span></span>
+          <button id="pausa">Pausar</button>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="t">Análisis</div><div class="v" id="k-total">0</div></div>
+        <div class="kpi"><div class="t">Índice medio (−1 a 1)</div><div class="v" id="k-indice">–</div></div>
+        <div class="kpi"><div class="t">Tendencia</div><div class="v" id="k-tend" style="font-size:17px">–</div></div>
+        <div class="kpi"><div class="t">Negativo · Neutral · Positivo</div><div class="distrib" id="k-distrib"></div><div class="t" id="k-pct" style="margin-top:6px">–</div></div>
+      </div>
+      <div class="grafico" id="caja-grafico"><canvas id="grafico"></canvas><div id="tooltip"></div></div>
+      <div class="leyenda"><span><i style="background:var(--acento)"></i>Índice por intervalo</span><span><i style="background:#f0a020"></i>Media móvil (3)</span><span id="desc-intervalo"></span></div>
+    </div>
+
+    <div class="panel">
+      <h2>Últimos análisis del tema</h2>
+      <table><thead><tr><th>Fecha</th><th>Modalidad</th><th>Sentimiento</th><th>Contenido</th></tr></thead><tbody id="tabla"></tbody></table>
+    </div>
+  </section>
+</main>
+
+<script>
+const COLOR = {negative:'#d6455d', neutral:'#8a93a6', positive:'#1f9d6b'};
+const ES = {negative:'negativo', neutral:'neutral', positive:'positivo'};
+const TEND = {al_alza:'↗ Mejora', a_la_baja:'↘ Empeora', estable:'→ Estable', insuficiente:'Pocos datos', sin_datos:'Sin datos'};
+const $ = id => document.getElementById(id);
+let vista = 'publicacion', enVivo = true, puntos = [];
+
+// ---------- pestañas ----------
+document.querySelectorAll('.pestanas button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.pestanas button').forEach(x => x.classList.toggle('activa', x === b));
+  vista = b.dataset.vista;
+  document.querySelectorAll('.vista').forEach(v => v.classList.toggle('activa', v.id === 'v-' + vista));
+  $('opciones-audio').style.display = (vista === 'audio' || vista === 'publicacion') ? 'block' : 'none';
+});
+
+const tema = () => ($('tema').value.trim() || 'general');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- envío ----------
+async function pedir(url, opciones) {
+  const r = await fetch(url, opciones);
+  const datos = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof datos.detail === 'string' ? datos.detail : JSON.stringify(datos.detail || datos));
+  return datos;
+}
+
+$('analizar').onclick = async () => {
+  const boton = $('analizar'), err = $('error');
+  err.style.display = 'none'; $('resultado').style.display = 'none';
+  const fd = new FormData(); fd.append('tema', tema());
+  const idioma = $('idioma').value; if (idioma) fd.append('idioma', idioma);
+  let url, opciones;
+  try {
+    if (vista === 'texto') {
+      const texto = $('t-texto').value.trim(); if (!texto) throw new Error('Escribe un texto.');
+      url = '/analizar/texto';
+      opciones = {method:'POST', headers:{'Content-Type':'application/json'},
+                  body: JSON.stringify({texto, tema: tema(), motor: $('t-motor').value})};
+    } else if (vista === 'imagen') {
+      if (!$('i-archivo').files[0]) throw new Error('Elige una imagen.');
+      fd.append('archivo', $('i-archivo').files[0]); url = '/analizar/imagen';
+    } else if (vista === 'audio') {
+      if (!$('a-archivo').files[0]) throw new Error('Elige un audio o video.');
+      fd.append('archivo', $('a-archivo').files[0]); url = '/analizar/audio';
+    } else if (vista === 'lote') {
+      if (!$('l-archivo').files[0]) throw new Error('Elige un archivo CSV.');
+      fd.append('archivo', $('l-archivo').files[0]); url = '/analizar/lote';
+    } else {
+      const t = $('p-texto').value.trim();
+      if (t) fd.append('texto', t);
+      if ($('p-imagen').files[0]) fd.append('imagen', $('p-imagen').files[0]);
+      if ($('p-audio').files[0]) fd.append('audio', $('p-audio').files[0]);
+      if (!t && !$('p-imagen').files[0] && !$('p-audio').files[0]) throw new Error('Agrega texto, imagen o audio.');
+      url = '/analizar/publicacion';
+    }
+    opciones = opciones || {method:'POST', body: fd};
+    boton.disabled = true; boton.textContent = 'Analizando… (la primera vez carga los modelos)';
+    const datos = await pedir(url, opciones);
+    mostrarResultado(datos);
+    actualizarMonitor(); cargarTemas();
+  } catch (e) {
+    err.textContent = e.message; err.style.display = 'block';
+  } finally {
+    boton.disabled = false; boton.textContent = 'Analizar';
+  }
+};
+
+function barras(p) {
+  return ['negative','neutral','positive'].map(c => `
+    <div class="barra"><span>${ES[c]}</span><div class="pista"><div class="relleno" style="width:${(p[c]*100).toFixed(1)}%;background:${COLOR[c]}"></div></div><span>${(p[c]*100).toFixed(1)}%</span></div>`).join('');
+}
+function veredicto(r) {
+  return `<div class="veredicto"><span class="etq" style="color:${COLOR[r.sentimiento]}">${r.sentimiento_es}</span><span class="conf">confianza ${(r.confianza*100).toFixed(0)}% · índice ${r.indice.toFixed(2)}</span></div>`;
+}
+function mostrarResultado(d) {
+  const caja = $('resultado'); let html = '';
+  if (d.procesadas !== undefined) {           // lote
+    html = `<b>${d.procesadas}</b> publicaciones analizadas en ${d.segundos} s y agregadas al tema «${esc(d.tema)}».`;
+  } else if (d.resultado) {                   // publicación
+    const r = d.resultado;
+    html = veredicto(r) + barras(r.probabilidades) +
+      `<p class="nota">Concordancia entre modalidades: <b>${r.concordancia}</b> · pesos ${Object.entries(r.pesos_usados).map(([m,w]) => m+' '+(w*100).toFixed(0)+'%').join(', ')}</p>`;
+    for (const [m, x] of Object.entries(d.modulos)) {
+      html += `<div class="modulo"><div class="cab"><b>${m}</b><span>${x.tiempo_ms} ms</span></div>${barras(x.probabilidades)}` +
+        (x.transcripcion !== undefined ? `<div class="transcripcion">“${esc(x.transcripcion) || '(sin voz)'}”</div>` : '') + `</div>`;
+    }
+    const s = d.flujo && d.flujo.transcripcion_por_modulo_texto;
+    if (s) html += `<p class="nota">La transcripción pasada por DistilBERT (texto) da <b>${s.sentimiento_es}</b> (${(s.confianza*100).toFixed(0)}%).</p>`;
+  } else {                                    // una modalidad
+    html = veredicto(d) + barras(d.probabilidades) +
+      (d.transcripcion !== undefined ? `<div class="transcripcion">“${esc(d.transcripcion) || '(sin voz)'}”</div>` : '') +
+      `<p class="nota">${esc(d.motor || d.modelo || '')} · ${d.tiempo_ms} ms${d.recortado ? ' · audio recortado al límite' : ''}</p>`;
+  }
+  caja.innerHTML = html; caja.style.display = 'block';
+}
+
+// ---------- monitor ----------
+async function actualizarMonitor() {
+  const t = tema();
+  $('titulo-monitor').textContent = `Evolución del tema «${t}»`;
+  const q = new URLSearchParams({tema: t, intervalo: $('intervalo').value});
+  if ($('filtro-modalidad').value) q.set('modalidad', $('filtro-modalidad').value);
+  try {
+    const [tend, hist] = await Promise.all([pedir('/tendencia?' + q), pedir('/historial?' + new URLSearchParams({tema: t, limite: 12}))]);
+    pintarKpis(tend); puntos = tend.puntos; dibujar();
+    $('desc-intervalo').textContent = tend.intervalo ? `Agrupado por ${tend.intervalo}` : '';
+    pintarTabla(hist);
+  } catch (e) { /* el servidor puede estar arrancando */ }
+}
+function pintarKpis(t) {
+  $('k-total').textContent = t.total;
+  const r = t.resumen;
+  $('k-indice').textContent = r ? r.indice_medio.toFixed(2) : '–';
+  $('k-indice').style.color = r ? (r.indice_medio > 0.1 ? COLOR.positive : r.indice_medio < -0.1 ? COLOR.negative : 'inherit') : 'inherit';
+  $('k-tend').textContent = TEND[t.tendencia.direccion] || '–';
+  if (r) {
+    $('k-distrib').innerHTML = ['negative','neutral','positive'].map(c => `<div style="width:${r.porcentaje[c]}%;background:${COLOR[c]}"></div>`).join('');
+    $('k-pct').textContent = `${r.porcentaje.negative}% · ${r.porcentaje.neutral}% · ${r.porcentaje.positive}%`;
+  } else { $('k-distrib').innerHTML = ''; $('k-pct').textContent = '–'; }
+}
+function pintarTabla(filas) {
+  if (!filas.length) { $('tabla').innerHTML = `<tr><td colspan="4" class="vacio">Aún no hay análisis para este tema.</td></tr>`; return; }
+  $('tabla').innerHTML = filas.map(f => `<tr><td>${esc(f.fecha.replace('T',' ').slice(0,16))}</td><td>${esc(f.modalidad)}</td>
+    <td><span class="pill" style="background:${COLOR[f.sentimiento]}">${ES[f.sentimiento]}</span></td><td class="txt" title="${esc(f.resumen)}">${esc(f.resumen)}</td></tr>`).join('');
+}
+
+// ---------- gráfico propio en canvas ----------
+const canvas = $('grafico'), ctx = canvas.getContext('2d');
+let geometria = null;
+function dibujar() {
+  const caja = $('caja-grafico'), dpr = window.devicePixelRatio || 1;
+  const W = caja.clientWidth, H = caja.clientHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const m = {i: 44, d: 14, s: 12, b: 34}, w = W - m.i - m.d, h = H - m.s - m.b;
+  const y = v => m.s + (1 - (v + 1) / 2) * h;
+  ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = '#667085'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (const v of [-1, -0.5, 0, 0.5, 1]) {
+    ctx.strokeStyle = v === 0 ? '#c5c9d2' : '#eef0f3'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(m.i, y(v)); ctx.lineTo(W - m.d, y(v)); ctx.stroke();
+    ctx.fillText(v.toFixed(1), m.i - 8, y(v));
+  }
+  ctx.save(); ctx.globalAlpha = .06;
+  ctx.fillStyle = COLOR.positive; ctx.fillRect(m.i, y(1), w, y(0) - y(1));
+  ctx.fillStyle = COLOR.negative; ctx.fillRect(m.i, y(0), w, y(-1) - y(0)); ctx.restore();
+  if (!puntos.length) {
+    ctx.textAlign = 'center'; ctx.fillStyle = '#98a2b3'; ctx.font = '13px system-ui, sans-serif';
+    ctx.fillText('Analiza publicaciones de este tema para ver su evolución', m.i + w / 2, m.s + h / 2);
+    geometria = null; return;
+  }
+  // eje X proporcional al tiempo: los días sin datos se ven como huecos
+  const n = puntos.length, ts = puntos.map(p => Date.parse(p.inicio)), t0 = ts[0], t1 = ts[n - 1];
+  const x = i => m.i + (t1 === t0 ? w / 2 : (ts[i] - t0) / (t1 - t0) * w);
+  const linea = (clave, color, grosor, guiones) => {
+    ctx.strokeStyle = color; ctx.lineWidth = grosor; ctx.setLineDash(guiones); ctx.lineJoin = 'round';
+    ctx.beginPath(); puntos.forEach((p, i) => i ? ctx.lineTo(x(i), y(p[clave])) : ctx.moveTo(x(i), y(p[clave]))); ctx.stroke(); ctx.setLineDash([]);
+  };
+  linea('media_movil', '#f0a020', 2, [5, 4]);
+  linea('indice', '#3c5bd8', 2.2, []);
+  puntos.forEach((p, i) => {
+    ctx.fillStyle = p.indice > 0.1 ? COLOR.positive : p.indice < -0.1 ? COLOR.negative : COLOR.neutral;
+    ctx.beginPath(); ctx.arc(x(i), y(p.indice), Math.min(3 + Math.sqrt(p.n), 8), 0, 2 * Math.PI); ctx.fill();
+  });
+  ctx.fillStyle = '#667085'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  let ultimaX = -Infinity;   // etiquetas sin encimarse
+  puntos.forEach((p, i) => { if (x(i) - ultimaX >= 80) { ctx.fillText(etiquetaFecha(p.inicio), x(i), H - m.b + 10); ultimaX = x(i); } });
+  geometria = {x, y, n};
+}
+function etiquetaFecha(iso) {
+  const [f, t] = iso.split('T'), hora = (t || '').slice(0, 5);
+  return hora && hora !== '00:00' ? `${f.slice(5)} ${hora}` : f.slice(5);
+}
+canvas.addEventListener('mousemove', ev => {
+  const tip = $('tooltip');
+  if (!geometria) { tip.style.display = 'none'; return; }
+  const r = canvas.getBoundingClientRect(), px = ev.clientX - r.left;
+  let mejor = 0, dist = Infinity;
+  puntos.forEach((p, i) => { const d = Math.abs(geometria.x(i) - px); if (d < dist) { dist = d; mejor = i; } });
+  if (dist > 40) { tip.style.display = 'none'; return; }
+  const p = puntos[mejor];
+  tip.innerHTML = `${etiquetaFecha(p.inicio)}<br>índice ${p.indice.toFixed(2)} · ${p.n} análisis<br>` +
+    `<span style="color:#f7a8b5">${p.conteo.negative} neg</span> · ${p.conteo.neutral} neu · <span style="color:#9be3c4">${p.conteo.positive} pos</span>`;
+  tip.style.display = 'block';
+  tip.style.left = Math.min(geometria.x(mejor) + 12, r.width - 150) + 'px';
+  tip.style.top = Math.max(geometria.y(p.indice) - 50, 0) + 'px';
+});
+canvas.addEventListener('mouseleave', () => $('tooltip').style.display = 'none');
+window.addEventListener('resize', dibujar);
+
+// ---------- estado y temas ----------
+async function actualizarSalud() {
+  try {
+    const s = await pedir('/salud');
+    for (const [m, e] of Object.entries(s.modulos)) {
+      const chip = $('chip-' + m); if (!chip) continue;
+      chip.className = 'chip ' + e.estado;
+      chip.innerHTML = `${m} <b>${e.estado}</b>`; chip.title = e.error || '';
+    }
+  } catch (e) {}
+}
+async function cargarTemas() {
+  try { $('lista-temas').innerHTML = (await pedir('/temas')).map(t => `<option value="${esc(t.tema)}">${t.n} análisis</option>`).join(''); } catch (e) {}
+}
+
+$('pausa').onclick = () => {
+  enVivo = !enVivo;
+  $('pausa').textContent = enVivo ? 'Pausar' : 'Reanudar';
+  $('txt-vivo').textContent = enVivo ? 'En vivo' : 'En pausa';
+  $('punto-vivo').classList.toggle('pausa', !enVivo);
+};
+$('tema').addEventListener('change', actualizarMonitor);
+$('intervalo').addEventListener('change', actualizarMonitor);
+$('filtro-modalidad').addEventListener('change', actualizarMonitor);
+
+actualizarSalud(); cargarTemas(); actualizarMonitor();
+setInterval(() => { if (enVivo) actualizarMonitor(); }, 5000);
+setInterval(actualizarSalud, 10000);
+</script>
+</body>
+</html>

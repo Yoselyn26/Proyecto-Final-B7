@@ -1,0 +1,26 @@
+{
+  "whisper_model": "openai/whisper-small",
+  "sentiment_model": "cardiffnlp/twitter-roberta-base-sentiment-latest",
+  "language": "en",
+  "sr": 16000,
+  "class_names": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "n_clips": 49,
+  "macro_f1": 0.8755,
+  "f1_ci95": [
+    0.7685,
+    0.959
+  ],
+  "accuracy": 0.8776,
+  "rtf": 0.1,
+  "wer": 0.0456,
+  "wer_tipo": "aproximado (vs large-v3)",
+  "ref_model": "openai/whisper-large-v3",
+  "f1_solo_resenas": 0.9119,
+  "n_clips_resenas": 47,
+  "chance_f1": 0.333,
+  "seed": 42
+}

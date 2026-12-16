@@ -1,0 +1,15 @@
+{
+  "backbone": "openai/clip-vit-base-patch32",
+  "fase": "feature_extraction",
+  "clases": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "img_size": [
+    224,
+    224
+  ],
+  "test_accuracy": 0.6661742983751846,
+  "test_f1_macro": 0.6417510479810463
+}

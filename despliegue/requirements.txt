@@ -1,0 +1,13 @@
+# API
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+# Modelos (todos corren en este servidor)
+torch>=2.3            # en Docker se instala la versión CPU
+transformers>=4.46    # usa la MISMA versión que Colab (ver modelos/texto/metadata.json)
+keras>=3.5            # carga modelo_imagen.keras con el motor de PyTorch (sin TensorFlow)
+scikit-learn>=1.5     # respaldo TF-IDF; usa la misma versión que Colab para leer el .joblib
+joblib>=1.4
+librosa>=0.10         # solo si no hay ffmpeg instalado
+numpy>=1.26
+pillow>=10
