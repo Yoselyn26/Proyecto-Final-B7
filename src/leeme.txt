@@ -1,1 +1,5 @@
-Carpeta src
+Código fuente del proyecto
+
+- Entrenamiento de cada módulo (imagen, texto, audio): cuadernos/final/
+- Código de inferencia: modelos/texto/predecir_texto.py y experimentos/audio/audio_inference.py
+- API REST (FastAPI) y dashboard web: despliegue/app/
