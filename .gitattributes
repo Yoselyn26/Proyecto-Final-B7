@@ -1,2 +1,11 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Modelos y datos pesados (se guardan en Drive / Hugging Face)
+modelo_bert/
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.keras
+*.h5
+*.zip
+.ipynb_checkpoints/
+__pycache__/
